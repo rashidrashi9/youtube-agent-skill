@@ -20,7 +20,8 @@ python3 swipe.py collected.json --min 2.0
 
 You need at least **four videos per channel** or a median means nothing, and the tool will skip the
 channel and tell you it did. Collect them however the user prefers - `yt-dlp --flat-playlist -J`
-against a channel URL is the fastest, the public page works, a manual list works.
+against one or more channel URLs is the fastest and its output goes in unchanged, the public page
+works, a manual list works.
 
 ```json
 [{"channel":"...","title":"...","views":412000,"url":"...","duration":613}]
