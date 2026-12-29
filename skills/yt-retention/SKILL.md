@@ -35,6 +35,13 @@ Name the single biggest leak and one change for it. Not a list of five. Then, on
 rest. And if the hook leak is healthy and the slide is flat, say the video is fine and the problem
 is packaging - send them to `/yt-package`.
 
+## If the change is a line to say
+
+A new opening or a signpost before a topic change is script, so it has to sound like the user. Before
+you write one, read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how
+they talk on camera, the words they never use, who they are talking to, what they will not claim. If
+it does not exist, match the transcript, or ask for a sample of how they talk if there is none.
+
 ## The gate
 
 Nothing here publishes. This skill writes and you publish. Every output ends in a block the user

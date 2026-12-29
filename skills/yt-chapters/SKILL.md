@@ -23,6 +23,13 @@ sits in the description doing nothing:
 
 The tool checks all three and tells you when a list is invalid rather than letting you paste it.
 
+## Before you write
+
+Read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how they talk on
+camera, the words they never use, who they are talking to, what they will not claim. If it does
+not exist, the transcript is how they talk: take the wording from there, and offer to write the file
+from **three of their own videos**. Do not hold up the chapters for it.
+
 ## Retitle every line
 
 `chapters.py` finds the BOUNDARIES well - it scores the pauses you actually took by how much the

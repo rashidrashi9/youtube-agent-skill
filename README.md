@@ -18,7 +18,7 @@ channel, not by how big the channel is.
 Paste this into Claude:
 
 ```
-https://github.com/Jakeschincariol/youtube-agent-skill
+https://github.com/rashidrashi9/youtube-agent-skill
 
 Install this skill, then confirm /yt-script works.
 ```
@@ -26,14 +26,14 @@ Install this skill, then confirm /yt-script works.
 Or do it yourself, in Claude Code:
 
 ```bash
-git clone https://github.com/Jakeschincariol/youtube-agent-skill.git
+git clone https://github.com/rashidrashi9/youtube-agent-skill.git
 cp -r youtube-agent-skill/skills/yt-* ~/.claude/skills/
 ```
 
 Or as a plugin:
 
 ```
-/plugin marketplace add Jakeschincariol/youtube-agent-skill
+/plugin marketplace add rashidrashi9/youtube-agent-skill
 /plugin install youtube-agent
 ```
 
@@ -44,8 +44,9 @@ rest works.
 
 Then spend ten minutes on [`templates/voice.md`](templates/voice.md). Copy it to
 `~/.claude/youtube/voice.md` and fill it in, or send Claude three of your own videos and say "write
-my voice.md from these". Every skill reads that file. It matters more here than anywhere else,
-because you have to say the words out loud.
+my voice.md from these". Every skill that writes words for you reads that file. The one that does
+not is `/yt-edit`: it hands back a list of cuts and writes nothing in your voice. The file matters
+more here than anywhere else, because you have to say the words out loud.
 
 ## The eleven
 
@@ -104,6 +105,10 @@ touches your credentials.
 **Nothing invents a number.** If a skill wants a figure it does not have, it asks you for it or
 writes the line without it.
 
-## Licence
+## Credit and licence
+
+Made by [Jake Schincariol](https://opusjake.ai). This is a fork of
+[the original repository](https://github.com/Jakeschincariol/youtube-agent-skill), and the install
+steps above use the fork so that you get its fixes.
 
 MIT. Use it, change it, ship it.
