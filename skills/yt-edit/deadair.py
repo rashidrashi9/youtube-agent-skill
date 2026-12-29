@@ -38,7 +38,18 @@ def load(path):
             cur[2].append(line.strip())
     return [(a, b, " ".join(t)) for a, b, t in cues if t]
 
-def norm(t): return re.sub(r"[^a-z ]", "", t.lower()).split()
+def norm(t):
+    """Lowercase words with punctuation gone. Digits stay, and so does the point inside 1.5."""
+    return re.sub(r"(?<!\d)\.|\.(?!\d)|[^a-z0-9. ]", "", t.lower()).split()
+
+def is_restart(first, second):
+    """Same opening, unless the first thing that differs is a number: "now on to step 1" and
+    "now on to step 2" are two items in a list, not two takes of one line."""
+    a, b = norm(first), norm(second)
+    if len(a[:5]) < 3 or a[:5] != b[:5]: return False
+    for x, y in zip(a, b):
+        if x != y: return not (x[0].isdigit() and y[0].isdigit())
+    return True
 
 def main():
     a = sys.argv[1:]
@@ -66,10 +77,9 @@ def main():
             j = i - 1
             while j >= 0 and (FILLER_ONLY.match(cues[j][2]) or not cues[j][2].strip()): j -= 1
             if j >= 0:
-                a1, b1 = norm(cues[j][2])[:5], norm(t)[:5]
-                if len(a1) >= 3 and a1 == b1:
+                if is_restart(cues[j][2], t):
                     cuts.append({"kind": "REPEAT", "start": cues[j][0], "end": cues[j][1],
-                                 "why": f'restart of "{" ".join(a1)}"'})
+                                 "why": f'restart of "{" ".join(norm(t)[:5])}"'})
     cuts = [c for c in cuts if c["end"] > c["start"]]
     cuts.sort(key=lambda c: c["start"])
     removed = sum(c["end"] - c["start"] for c in cuts)

@@ -25,7 +25,8 @@ track YouTube generates on an unlisted upload all work. Do not guess at timings.
   Cutting flush against speech is what makes a tightened take sound gasping.
 - **FILLER** - cues that are nothing but "um", "so yeah", "basically".
 - **REPEAT** - a sentence restarted. Compared against the last cue that was actually speech, not
-  the literal previous cue, because most retakes have an "um" between the two attempts.
+  the literal previous cue, because most retakes have an "um" between the two attempts. "Step 1..."
+  then "Step 2..." is a list, not a retake, and is left alone.
 
 ## What it will not do
 

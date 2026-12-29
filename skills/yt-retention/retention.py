@@ -3,11 +3,13 @@
 
     python3 retention.py retention.csv
     python3 retention.py retention.csv --transcript transcript.srt   # names what was said at each drop
+    python3 retention.py retention.csv --axis seconds                # or percent; overrides the guess
     python3 retention.py retention.csv --json
 
 Get the file from Studio: Analytics -> a video -> Engagement -> the audience-retention chart ->
 the download icon -> "Audience retention". Two columns, a position (percent or seconds) and a
-percentage still watching.
+percentage still watching. Which kind of position it is comes from the column header, then from where
+the numbers stop; the report says which it used.
 
 It reports three things, because they are three different problems with three different fixes:
   HOOK LEAK    what you lost in the first 30 seconds
@@ -20,7 +22,8 @@ report you can act on without scrubbing the video yourself.
 import csv, json, os, re, sys
 
 def load_csv(path):
-    rows = []
+    """(rows, header of the position column or "")"""
+    rows, header, above = [], "", []
     with open(path, newline="", encoding="utf-8-sig", errors="replace") as fh:
         for r in csv.reader(fh):
             nums = []
@@ -29,21 +32,44 @@ def load_csv(path):
                 try: nums.append(float(c))
                 except ValueError: nums.append(None)
             vals = [n for n in nums if n is not None]
-            if len(vals) >= 2: rows.append((vals[0], vals[1]))
-    return rows
+            if len(vals) >= 2:
+                if not rows:
+                    i = next(i for i, n in enumerate(nums) if n is not None)
+                    # "5%" in the cell says as much as "(%)" in the header
+                    header = (above[i] if i < len(above) else "") + (" %" if "%" in r[i] else "")
+                rows.append((vals[0], vals[1]))
+            elif not rows and r: above = r
+    return rows, header
+
+def pick_axis(xs, header, dur):
+    """("percent" or "seconds", whether that is certain).
+
+    Small numbers do not mean percent: a 60-second video exported in seconds stops at 60. A percent
+    export runs to the end of the video, so it stops at or just short of 100."""
+    top = max(xs)
+    if top > 100.5: return "seconds", True
+    if re.search(r"%|percent", header, re.I): return "percent", True
+    if re.search(r"\b(s|secs?|seconds?)\b", header.replace("_", " "), re.I): return "seconds", True
+    if dur: return ("seconds" if abs(top - dur) < abs(top - 100) else "percent"), True
+    return ("percent" if top >= 95 else "seconds"), False
 
 def main():
     a = sys.argv[1:]
     as_json = "--json" in a; a = [x for x in a if x != "--json"]
     tr = a[a.index("--transcript") + 1] if "--transcript" in a else None
-    files = [x for x in a if not x.startswith("--") and x != tr]
+    axis = a[a.index("--axis") + 1] if a[-1:] != ["--axis"] and "--axis" in a else None
+    if "--axis" in a and axis not in ("seconds", "percent"):
+        print("--axis takes seconds or percent"); sys.exit(1)
+    files = [x for x in a if not x.startswith("--") and x not in (tr, axis)]
     if not files or not os.path.exists(files[0]): print(__doc__); sys.exit(1)
-    rows = load_csv(files[0])
+    rows, header = load_csv(files[0])
     if len(rows) < 8: print("could not read at least 8 data points from that csv"); sys.exit(1)
     xs = [r[0] for r in rows]; ys = [r[1] for r in rows]
-    pct_axis = max(xs) <= 100.5
     dur = None
     if "--duration" in a: dur = float(a[a.index("--duration") + 1])
+    sure = True
+    if not axis: axis, sure = pick_axis(xs, header, dur)
+    pct_axis = axis == "percent"
     def at(x): return (x / 100.0 * dur) if (pct_axis and dur) else x
     start = ys[0] or 100.0
     # HOOK: the first 30 seconds, or the first 10% when the axis is a percentage and we have no duration
@@ -71,10 +97,12 @@ def main():
             t = c["at_seconds"]
             near = [q[2] for q in cues if q[0] <= t + 4 and q[1] >= t - 4]
             said[str(c["from"])] = " ".join(near)[:140]
-    out = {"points": len(rows), "start": start, "hook_leak": round(hook_leak, 2),
+    out = {"points": len(rows), "axis": axis, "axis_guessed": not sure, "start": start, "hook_leak": round(hook_leak, 2),
            "end": ys[-1], "cliffs": cliffs, "slide_per_unit": round(slide, 3), "said": said}
     if as_json: print(json.dumps(out, indent=1)); return
-    print(f"\n  {files[0]}   {len(rows)} points   {ys[0]:.1f}% -> {ys[-1]:.1f}%\n")
+    print(f"\n  {files[0]}   {len(rows)} points   {ys[0]:.1f}% -> {ys[-1]:.1f}%")
+    print(f"  positions read as {axis}" + ("" if sure else
+          " - a guess, the file does not say. Wrong? Pass --axis seconds or --axis percent") + "\n")
     verdict = "healthy" if hook_leak < 25 else "leaking" if hook_leak < 40 else "severe"
     print(f"  HOOK LEAK   {hook_leak:.1f}% lost in the opening   [{verdict}]")
     print(f"              under 25 is healthy for this length. Fix the first line before anything else.\n")

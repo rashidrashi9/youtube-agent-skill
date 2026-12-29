@@ -19,6 +19,9 @@ python3 retention.py retention.csv --transcript transcript.srt
 Getting the file: Studio -> a video -> Analytics -> Engagement -> the audience-retention chart ->
 the download icon -> "Audience retention".
 
+The report says whether it read positions as seconds or percent. If it calls that a guess, check it
+against the video's length and pass `--axis seconds` or `--axis percent` if it is wrong.
+
 ## Three different problems
 
 - **HOOK LEAK** - what is lost in the first 30 seconds. Under 25% is healthy. This is always the
