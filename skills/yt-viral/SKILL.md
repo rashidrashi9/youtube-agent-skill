@@ -39,6 +39,14 @@ What to hand back: the top five with their multiples, the formula each used, and
 thing they share. Then the harder line - which of those the user could actually make this week, in
 their voice, with what they have.
 
+## Before you pitch it to them
+
+Read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how they talk on
+camera, the words they never use, who they are talking to, what they will not claim. Use it
+to pick the ideas that suit them and to word each one the way they would say it. If it does not
+exist, give the ranking anyway and offer to write the file from **three of their own videos**. The
+ranking itself does not depend on it.
+
 ## The gate
 
 Nothing here publishes. This skill writes and you publish. Every output ends in a block the user

@@ -22,6 +22,13 @@ Read the transcript and find spans of 20-55 seconds where all three are true:
 Rank the candidates and show the user the top five with their timecodes and first line, so they can
 reject one without reading the whole transcript.
 
+## Before you write
+
+Read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how they talk on
+camera, the words they never use, who they are talking to, what they will not claim. If it does
+not exist, the transcript is how they talk: match it, and offer to write the file from **three of
+their own videos**. The new first line gets said out loud, so it has to sound like them.
+
 ## Writing each one
 
 - **A NEW first line.** The long video's line assumes context this viewer does not have. Write the
